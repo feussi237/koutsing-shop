@@ -65,6 +65,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Structured (one JSON object per line) logs for production: set LOG_CHANNEL=json.
+        'json' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/koutsing.json.log'),
+            'level' => env('LOG_LEVEL', 'info'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

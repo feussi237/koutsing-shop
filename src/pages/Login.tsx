@@ -1,83 +1,100 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
-import { Checkbox, Field, button } from '../components/ui'
+import { Field, button } from '../components/ui'
+import { useAuth } from '../context/AuthContext'
+import { useT } from '../i18n'
+import { ApiError } from '../lib/api'
+import { safeNext } from '../lib/nav'
 
 export default function Login() {
+  const { t } = useT()
+  const { login } = useAuth()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const next = params.get('next')
   const [show, setShow] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [forgot, setForgot] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    const next: Record<string, string> = {}
-    if (!/^\S+@\S+\.\S+$/.test(String(data.get('email')))) next.email = 'Adresse e-mail invalide.'
-    if (!data.get('motDePasse')) next.motDePasse = 'Saisissez votre mot de passe.'
-    setErrors(next)
-    // Démonstration : brancher ici l'authentification réelle.
-    if (!Object.keys(next).length) navigate('/compte')
+    const found: Record<string, string> = {}
+    const email = String(data.get('email') ?? '').trim()
+    const password = String(data.get('password') ?? '')
+    if (!/^\S+@\S+\.\S+$/.test(email)) found.email = t('auth.emailInvalid')
+    if (!password) found.password = t('auth.passwordRequired')
+    setErrors(found)
+    setFormError(null)
+    if (Object.keys(found).length) return
+
+    setBusy(true)
+    try {
+      const user = await login(email, password)
+      navigate(safeNext(next, user.role === 'admin' ? '/admin' : '/compte'), { replace: true })
+    } catch (err) {
+      if (err instanceof ApiError) setFormError(err.status === 429 ? t('auth.tooMany') : err.message)
+      else throw err
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <AuthLayout
-      crumb="Connexion"
-      title="Heureux de vous retrouver."
-      subtitle="Connectez-vous pour retrouver vos véhicules, vos commandes et vos pièces favorites."
-      eyebrow="VOTRE ESPACE KOUTSING SHOP"
-      headline={['Moins de recherches.', 'Plus de sérénité.']}
-      intro="Tout ce qu’il vous faut pour entretenir votre véhicule, au même endroit."
+      crumb={t('header.login')}
+      title={t('auth.loginTitle')}
+      subtitle={t('auth.loginSubtitle')}
+      eyebrow={t('auth.loginEyebrow')}
+      headline={[t('auth.loginHeadline1'), t('auth.loginHeadline2')]}
+      intro={t('auth.loginIntro')}
       benefits={[
-        { title: 'Vos véhicules enregistrés', text: 'Retrouvez directement les pièces compatibles avec votre véhicule.' },
-        { title: 'Vos commandes à portée de main', text: 'Suivez vos livraisons et consultez votre historique d’achats.' },
-        { title: 'Vos prochains achats simplifiés', text: 'Gardez vos adresses et gagnez du temps à chaque commande.' },
+        { title: t('auth.b1'), text: t('auth.b1t') },
+        { title: t('auth.b2'), text: t('auth.b2t') },
+        { title: t('auth.b3'), text: t('auth.b3t') },
       ]}
-      help={{ title: 'Une question ou un souci de connexion ?', text: 'Notre équipe vous accompagne du lundi au vendredi, de 9 h à 18 h.' }}
+      help={{ title: t('auth.loginHelp'), text: t('auth.loginHelpText') }}
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-6">
         <div>
-          <h2 className="text-[27px] leading-[41px] font-bold">Connexion</h2>
-          <p className="mt-[6px] text-[14px] leading-[21px] text-muted">Déjà client ? Accédez à votre compte.</p>
+          <h2 className="text-[27px] leading-[41px] font-bold">{t('header.login')}</h2>
+          <p className="mt-[6px] text-[14px] leading-[21px] text-muted">{t('auth.loginHint')}</p>
         </div>
-        <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" placeholder="vous@exemple.fr" error={errors.email} className="h-[51px] rounded-[5px] text-[14px]" labelClass="mb-2 text-[13px] leading-5" />
+        {formError && (
+          <p role="alert" className="rounded-[4px] bg-warn-bg px-3 py-2 text-[13px] font-medium text-warn">
+            {formError}
+          </p>
+        )}
+        <Field label={t('auth.email')} name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" error={errors.email} className="h-[51px] rounded-[5px] text-[14px]" labelClass="mb-2 text-[13px] leading-5" />
         <Field
-          label="Mot de passe"
-          name="motDePasse"
+          label={t('auth.password')}
+          name="password"
           type={show ? 'text' : 'password'}
           autoComplete="current-password"
-          placeholder="Saisissez votre mot de passe"
-          error={errors.motDePasse}
+          error={errors.password}
           className="h-[51px] rounded-[5px] text-[14px]"
           labelClass="mb-2 text-[13px] leading-5"
           suffix={
             <button type="button" aria-pressed={show} onClick={() => setShow(!show)} className="text-[12px] font-medium">
-              {show ? 'Masquer' : 'Afficher'}
+              {show ? t('auth.hide') : t('auth.show')}
             </button>
           }
         />
-        <div className="flex justify-between gap-4 text-[13px] leading-5">
-          <Checkbox name="resterConnecte" className="items-center text-muted">
-            Rester connecté
-          </Checkbox>
-          <button type="button" onClick={() => setForgot(true)} className="font-medium text-accent">
-            Mot de passe oublié ?
-          </button>
+        <div className="flex justify-end text-[13px] leading-5">
+          <Link to="/mot-de-passe-oublie" className="font-medium text-accent">
+            {t('auth.forgot')}
+          </Link>
         </div>
-        {forgot && (
-          <p role="status" className="text-[12px] text-muted">
-            La réinitialisation n’est pas encore disponible dans cette démonstration.
-          </p>
-        )}
-        <button type="submit" className={button('primary', 'h-[49px] text-[14px]')}>
-          Me connecter&nbsp; →
+        <button type="submit" disabled={busy} className={button('primary', 'h-[49px] text-[14px]')}>
+          {busy ? t('common.loading') : t('auth.signIn')}&nbsp; →
         </button>
-        <p className="text-center text-[12px] leading-[18px] text-muted">Vos informations restent confidentielles.</p>
         <hr className="border-line" />
-        <p className="text-[16px] leading-6 font-semibold">Pas encore de compte ?</p>
-        <p className="text-[14px] leading-[21px] text-muted">Rejoignez-nous, c’est simple et gratuit.</p>
-        <Link to="/inscription" className={button('secondary', 'h-[51px] text-[14px]')}>
-          Créer mon compte&nbsp; →
+        <p className="text-[16px] leading-6 font-semibold">{t('auth.noAccount')}</p>
+        <p className="text-[14px] leading-[21px] text-muted">{t('auth.noAccountText')}</p>
+        <Link to={`/inscription${next ? `?next=${encodeURIComponent(next)}` : ''}`} className={button('secondary', 'h-[51px] text-[14px]')}>
+          {t('auth.createAccount')}&nbsp; →
         </Link>
       </form>
     </AuthLayout>

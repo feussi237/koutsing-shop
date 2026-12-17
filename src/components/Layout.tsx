@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router'
 import Footer from './Footer'
 import Header from './Header'
+import WhatsAppButton from './WhatsAppButton'
 
 export default function Layout() {
   const { search } = useLocation()
@@ -12,6 +13,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   )
 }

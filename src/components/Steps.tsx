@@ -1,7 +1,10 @@
-const STEPS = ['Panier', 'Livraison & paiement', 'Confirmation']
+import { useT } from '../i18n'
+
+const STEPS = ['steps.cart', 'steps.delivery', 'steps.confirmation']
 const widths = ['sm:w-[240px]', 'sm:w-[240px]', '']
 
 export default function Steps({ current }: { current: 1 | 2 | 3 }) {
+  const { t } = useT()
   return (
     <ol className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] sm:gap-0">
       {STEPS.map((label, i) => {
@@ -14,7 +17,7 @@ export default function Steps({ current }: { current: 1 | 2 | 3 }) {
             >
               {step < current ? '✓' : step}
             </span>
-            <span className={`ml-3 whitespace-nowrap ${step === current ? 'font-semibold' : 'text-muted'}`}>{label}</span>
+            <span className={`ml-3 whitespace-nowrap ${step === current ? 'font-semibold' : 'text-muted'}`}>{t(label)}</span>
             {step < 3 && <span aria-hidden className="mr-[14px] ml-auto hidden h-px w-[52px] bg-line sm:block" />}
           </li>
         )
