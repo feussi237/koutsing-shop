@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useSettings } from '../context/SettingsContext'
+import { useT } from '../i18n'
 import { Breadcrumb, container } from './ui'
 
 type Props = {
@@ -15,9 +17,11 @@ type Props = {
 }
 
 export default function AuthLayout(p: Props) {
+  const { t } = useT()
+  const { settings } = useSettings()
   return (
     <div className={`${container} flex flex-col gap-7 pt-8 pb-16`}>
-      <Breadcrumb items={[{ label: 'Accueil', to: '/' }, { label: 'Mon compte', to: '/compte' }, { label: p.crumb }]} />
+      <Breadcrumb items={[{ label: t('cat.home'), to: '/' }, { label: t('header.account'), to: '/compte' }, { label: p.crumb }]} />
       <div>
         <h1 className="text-[28px] leading-tight font-bold sm:text-[36px] sm:leading-[54px]">{p.title}</h1>
         <p className="mt-2 text-[15px] leading-[23px] text-muted">{p.subtitle}</p>
@@ -59,9 +63,11 @@ export default function AuthLayout(p: Props) {
           <p className="text-[16px] leading-6 font-semibold">{p.help.title}</p>
           <p className="mt-1 text-[13px] leading-5 text-muted">{p.help.text}</p>
         </div>
-        <a href="tel:0184802020" className="text-[14px] font-semibold text-accent sm:w-[255px]">
-          Contacter le service client&nbsp; →
-        </a>
+        {settings.contact_phone && (
+          <a href={`tel:${settings.contact_phone.replace(/\s/g, '')}`} className="text-[14px] font-semibold text-accent sm:w-[255px]">
+            {t('auth.contactSupport')}&nbsp; →
+          </a>
+        )}
       </div>
     </div>
   )

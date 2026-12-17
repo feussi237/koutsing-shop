@@ -2,12 +2,14 @@ import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import Layout from './components/Layout'
 import Account from './pages/Account'
-import Admin from './pages/Admin'
+import AdminApp from './admin/AdminApp'
 import Cart from './pages/Cart'
 import Catalogue from './pages/Catalogue'
 import Checkout from './pages/Checkout'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
+import PartRequest from './pages/PartRequest'
+import { ForgotPassword, ResetPassword } from './pages/PasswordReset'
 import Product from './pages/Product'
 import Register from './pages/Register'
 import Reviews from './pages/Reviews'
@@ -30,9 +32,12 @@ export default function App() {
         <Route path="compte" element={<Account />} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
+        <Route path="mot-de-passe-oublie" element={<ForgotPassword />} />
+        <Route path="reinitialiser-mot-de-passe" element={<ResetPassword />} />
+        <Route path="demande-piece" element={<PartRequest />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="admin" element={<Admin />} />
+      <Route path="admin/*" element={<AdminApp />} />
     </Routes>
   )
 }
