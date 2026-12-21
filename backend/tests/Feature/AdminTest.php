@@ -190,7 +190,7 @@ class AdminTest extends TestCase
 
     public function test_settings_languages_and_broadcast(): void
     {
-        $this->as($this->admin)->putJson('/api/admin/settings', ['whatsapp_number' => '237677000111', 'vat_rate' => 18, 'evil' => 'x'])->assertOk()->assertJsonPath('data.vat_rate', '18');
+        $this->as($this->admin)->putJson('/api/admin/settings', ['whatsapp_number' => '237677000111', 'shipping_fee' => 4000, 'evil' => 'x'])->assertOk()->assertJsonPath('data.shipping_fee', '4000');
         $this->getJson('/api/settings')->assertJsonPath('settings.whatsapp_number', '237677000111');
         $this->as($this->admin)->putJson('/api/admin/settings', ['whatsapp_number' => 'abc'])->assertStatus(422);
         $this->assertDatabaseMissing('settings', ['key' => 'evil']);

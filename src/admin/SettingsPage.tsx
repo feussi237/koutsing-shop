@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import PhoneField from '../components/PhoneField'
 import { useSettings } from '../context/SettingsContext'
 import { api } from '../lib/api'
 import { btn, errMessage, inputCls, Loading, Notice, panel, useL, useResource } from './shared'
@@ -12,16 +13,16 @@ function Settings() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   if (!data) return <Loading error={error} />
   const labels: [string, string, string][] = [
-    ['shop_name', l('Nom de la boutique', 'Shop name'), 'text'], ['whatsapp_number', l('Numéro WhatsApp (chiffres, avec indicatif ex. 237600000000)', 'WhatsApp number (digits, with country code)'), 'text'],
-    ['contact_phone', l('Téléphone de contact', 'Contact phone'), 'text'], ['contact_email', l('E-mail de contact', 'Contact e-mail'), 'email'],
-    ['vat_rate', l('TVA incluse dans les prix (%)', 'VAT included in prices (%)'), 'number'], ['shipping_fee', l('Frais de livraison (FCFA)', 'Delivery fee (FCFA)'), 'number'],
+    ['shop_name', l('Nom de la boutique', 'Shop name'), 'text'], ['whatsapp_number', l('Numéro WhatsApp', 'WhatsApp number'), 'phone'],
+    ['contact_phone', l('Téléphone de contact', 'Contact phone'), 'phone'], ['contact_email', l('E-mail de contact', 'Contact e-mail'), 'email'],
+    ['shipping_fee', l('Frais de livraison (FCFA)', 'Delivery fee (FCFA)'), 'number'],
     ['free_shipping_from', l('Livraison offerte dès (FCFA, 0 = jamais)', 'Free delivery from (FCFA, 0 = never)'), 'number'], ['low_stock_threshold', l('Seuil de stock faible par défaut', 'Default low-stock threshold'), 'number'], ['currency', l('Devise', 'Currency'), 'text'],
   ]
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const d = new FormData(e.currentTarget)
     try {
-      await api('/admin/settings', { method: 'PUT', body: Object.fromEntries(labels.map(([k]) => [k, String(d.get(k) ?? '')])) })
+      await api('/admin/settings', { method: 'PUT', body: Object.fromEntries(labels.map(([k]) => [k, k === 'whatsapp_number' ? String(d.get(k) ?? '').replace(/\D/g, '') : String(d.get(k) ?? '')])) })
       reloadPublic()
       setMsg({ ok: true, text: `✓ ${l('Enregistré', 'Saved')}` })
     } catch (err) {
@@ -31,7 +32,9 @@ function Settings() {
   return (
     <form onSubmit={save} className={`${panel} grid gap-4 p-5 sm:grid-cols-2`}>
       <h2 className="text-[16px] font-semibold sm:col-span-2">{l('Paramètres du site', 'Website settings')}</h2>
-      {labels.map(([k, label, type]) => (<label key={k} className="flex flex-col gap-1 text-[11px] font-medium">{label}<input name={k} type={type} step="any" defaultValue={data.data[k]} className={inputCls} /></label>))}
+      {labels.map(([k, label, type]) => type === 'phone' ? (
+        <PhoneField key={k} name={k} label={label} defaultValue={k === 'whatsapp_number' && data.data[k] ? `+${data.data[k]}` : data.data[k]} labelClass="mb-1 text-[11px]" className="h-[38px] text-[13px]" />
+      ) : (<label key={k} className="flex flex-col gap-1 text-[11px] font-medium">{label}<input name={k} type={type} step="any" defaultValue={data.data[k]} className={inputCls} /></label>))}
       <div className="flex items-center gap-3 sm:col-span-2"><button className={btn('primary')} type="submit">{l('Enregistrer', 'Save')}</button>{msg && <Notice ok={msg.ok}>{msg.text}</Notice>}</div>
     </form>
   )

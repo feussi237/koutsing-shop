@@ -17,7 +17,6 @@ class OrderResource extends JsonResource
             'payment_status' => $this->payment_status->value,
             'subtotal' => (float) $this->subtotal,
             'shipping_fee' => (float) $this->shipping_fee,
-            'vat_amount' => (float) $this->vat_amount,
             'total_amount' => (float) $this->total_amount,
             'customer_note' => $this->customer_note,
             'can_cancel' => $this->status->canBecome(\App\Enums\OrderStatus::Cancelled),

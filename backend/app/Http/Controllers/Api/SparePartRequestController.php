@@ -31,7 +31,7 @@ class SparePartRequestController extends Controller
         $data = $request->validate([
             'contact_name' => [$user ? 'nullable' : 'required', 'string', 'max:150'],
             'contact_email' => ['nullable', 'email', 'max:190'],
-            'contact_phone' => ['nullable', 'string', 'regex:/^[0-9+()\s.-]{8,30}$/'],
+            'contact_phone' => ['nullable', 'string', 'regex:'.\App\Support\Phone::REGEX],
             'reference_number' => ['nullable', 'string', 'max:120'],
             'vehicle' => ['nullable', 'string', 'max:190'],
             'description' => ['required', 'string', 'min:10', 'max:2000'],

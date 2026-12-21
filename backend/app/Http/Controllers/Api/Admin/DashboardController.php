@@ -79,10 +79,10 @@ class DashboardController extends Controller
     {
         $fmt = $group === 'month' ? '%Y-%m' : '%Y-%m-%d';
         $rows = $this->sales()->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to)
-            ->select(DB::raw("DATE_FORMAT(created_at, '$fmt') as period"), DB::raw('count(*) as orders'), DB::raw('sum(total_amount) as revenue'), DB::raw('sum(vat_amount) as vat'))
-            ->groupBy('period')->orderBy('period')->get()->map(fn ($r) => ['period' => $r->period, 'orders' => (int) $r->orders, 'revenue' => (float) $r->revenue, 'vat' => (float) $r->vat])->all();
+            ->select(DB::raw("DATE_FORMAT(created_at, '$fmt') as period"), DB::raw('count(*) as orders'), DB::raw('sum(total_amount) as revenue'))
+            ->groupBy('period')->orderBy('period')->get()->map(fn ($r) => ['period' => $r->period, 'orders' => (int) $r->orders, 'revenue' => (float) $r->revenue])->all();
 
-        return [['Période', 'Commandes', 'Chiffre d\'affaires', 'TVA incluse'], $rows];
+        return [['Période', 'Commandes', 'Chiffre d\'affaires'], $rows];
     }
 
     private function productsReport(string $from, string $to): array

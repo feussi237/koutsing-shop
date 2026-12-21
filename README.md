@@ -22,7 +22,7 @@ php artisan key:generate
 php artisan migrate --seed    # réglages + administrateur (+ catalogue de démo hors production)
 php artisan storage:link      # images produits
 php artisan serve             # http://127.0.0.1:8000
-php artisan test              # 42 tests (base `koutsing_shop_test`, cf. phpunit.xml)
+php artisan test              # 43 tests (base `koutsing_shop_test`, cf. phpunit.xml)
 ```
 - `ADMIN_PASSWORD` : 12 caractères minimum. **Entre guillemets** s'il contient `#` (`ADMIN_PASSWORD="Abc#1234567x"`), sinon `.env` le tronque.
 - L'administrateur n'est créé que si `ADMIN_EMAIL` et `ADMIN_PASSWORD` sont définis. Aucun secret n'est versionné.
@@ -52,6 +52,11 @@ Nginx servant `dist/` pour le frontend et PHP-FPM pour `backend/public` (sous `a
 - **Visiteur** : catalogue, recherche, filtres (catégorie, marque, véhicule, OEM, prix, stock, promotions), fiche produit, test de compatibilité, panier invité, demande de pièce, WhatsApp, FR/EN.
 - **Client** : inscription / connexion / déconnexion / mot de passe oublié, profil, adresses, panier (fusionné à la connexion), commande + paiement, historique et suivi, notifications, avis vérifiés, demandes de pièces.
 - **Administrateur** (`/admin`) : tableau de bord, produits (CRUD, images, compatibilité véhicules, stock), catégories / marques / fournisseurs, alertes de stock faible, clients, commandes et livraisons (machine à états), demandes de pièces, rapports (CSV), réglages du site, langues, notifications diffusées.
+
+## Téléphones et images
+- Tous les numéros sont stockés au format `+<indicatif><numéro>`. Pays acceptés : Cameroun (+237, par défaut), Gabon (+241), Nigeria (+234), Sénégal (+221), Congo (+242), Centrafrique (+236), Tchad (+235). Dans les formulaires, l'indicatif se choisit à la main ou se détecte (fuseau horaire, puis bouton « Détecter mon pays » qui utilise la localisation de l'appareil).
+- Les photos produit se téléversent dès la création du produit (JPG/PNG/WebP, 4 Mo max, 10 par produit). Elles sont servies en `/storage/...` : lancez `php artisan storage:link`. Si l'API est sur un autre domaine que le site, `VITE_API_URL` suffit, le frontend préfixe l'origine.
+- Aucune TVA n'est affichée ni stockée : les prix sont des prix finaux.
 
 ## Machine à états des commandes
 `pending → confirmed → processing → shipped → delivered`; annulation possible jusqu'à `processing` (remise en stock une seule fois, remboursement si payée).

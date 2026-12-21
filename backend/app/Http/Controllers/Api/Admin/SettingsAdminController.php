@@ -26,8 +26,8 @@ class SettingsAdminController extends Controller
     {
         $data = $request->validate([
             'shop_name' => ['sometimes', 'string', 'max:80'], 'currency' => ['sometimes', 'string', 'max:10'],
-            'whatsapp_number' => ['sometimes', 'string', 'regex:/^[0-9]{8,15}$/'], 'contact_phone' => ['sometimes', 'nullable', 'string', 'max:30'],
-            'contact_email' => ['sometimes', 'nullable', 'email', 'max:190'], 'vat_rate' => ['sometimes', 'numeric', 'between:0,50'],
+            'whatsapp_number' => ['sometimes', 'string', 'regex:/^(237|241|234|221|242|236|235)[0-9]{6,12}$/'], 'contact_phone' => ['sometimes', 'nullable', 'string', 'regex:'.\App\Support\Phone::REGEX],
+            'contact_email' => ['sometimes', 'nullable', 'email', 'max:190'],
             'shipping_fee' => ['sometimes', 'numeric', 'min:0', 'max:1000000'], 'free_shipping_from' => ['sometimes', 'numeric', 'min:0', 'max:100000000'],
             'low_stock_threshold' => ['sometimes', 'integer', 'min:0', 'max:100000'],
         ]);

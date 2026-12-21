@@ -9,6 +9,7 @@ import { useT } from '../i18n'
 import { api, ApiError } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import type { Address, Order } from '../lib/types'
+import PhoneField from '../components/PhoneField'
 
 const METHODS = ['mobile_money', 'cash_on_delivery', 'bank_transfer'] as const
 type Method = (typeof METHODS)[number]
@@ -45,7 +46,7 @@ export function AddressForm({ onSaved, onCancel, initial }: { onSaved: (a: Addre
     <form onSubmit={submit} noValidate className="mt-4 grid gap-x-6 gap-y-4 rounded-[5px] border border-line p-4 sm:grid-cols-2">
       {f('label', t('addr.label'), { fallback: initial ? undefined : t('addr.home') })}
       {f('recipient_name', t('addr.recipient'), { fallback: user?.name })}
-      {f('phone', t('addr.phone'), { fallback: user?.phone })}
+      <PhoneField label={t('addr.phone')} name="phone" error={errors.phone?.[0]} defaultValue={(initial as { phone?: string } | undefined)?.phone ?? user?.phone} required />
       {f('city', t('addr.city'))}
       {f('address_line', t('addr.line'))}
       {f('region', t('addr.region'))}
@@ -235,7 +236,7 @@ export default function Checkout() {
             </div>
             {method === 'mobile_money' && (
               <div className="mt-4 max-w-[360px]">
-                <Field label={t('checkout.payerPhone')} name="payer_phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={user.phone} error={errors.payer_phone} />
+                <PhoneField label={t('checkout.payerPhone')} name="payer_phone" defaultValue={user.phone} error={errors.payer_phone} />
               </div>
             )}
             <div className="mt-4 max-w-[560px]">

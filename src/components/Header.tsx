@@ -91,10 +91,10 @@ export default function Header() {
           />
         </form>
 
-        <div className="mr-5 flex items-center gap-4 lg:mr-0 lg:ml-[31px] lg:w-[200px]">
-          <Link to={user ? (user.role === 'admin' ? '/admin' : '/compte') : '/connexion'} className="flex items-center gap-[11px] text-[13px] font-medium">
+        <div className="mr-5 flex shrink-0 items-center gap-4 lg:mr-0 lg:ml-[31px]">
+          <Link to={user ? (user.role === 'admin' ? '/admin' : '/compte') : '/connexion'} className="flex items-center gap-[11px] text-[13px] font-medium whitespace-nowrap">
             <Icon name="user" size={22} />
-            <span className="sr-only sm:not-sr-only">{user ? user.name.split(' ')[0] : t('header.login')}</span>
+            <span className="sr-only max-w-[110px] truncate sm:not-sr-only">{user ? user.name.split(' ')[0] : t('header.login')}</span>
           </Link>
           {user && (
             <Link to="/compte?tab=notifications" aria-label={t('header.notifications')} className="relative text-[18px]">
@@ -103,17 +103,17 @@ export default function Header() {
             </Link>
           )}
           {user && (
-            <button type="button" onClick={() => void logout().then(() => navigate('/'))} className="text-[12px] text-muted hover:text-ink">
+            <button type="button" onClick={() => void logout().then(() => navigate('/'))} className="text-[12px] whitespace-nowrap text-muted hover:text-ink">
               {t('header.logout')}
             </button>
           )}
         </div>
 
-        <Link to="/panier" className="flex items-center gap-[11px] lg:w-[185px]">
+        <Link to="/panier" className="flex shrink-0 items-center gap-[11px] lg:ml-6">
           <Icon name="cart" size={22} />
           <span>
             <span className="block text-[13px] font-medium">{t('header.cart')}</span>
-            <span className="mt-[5px] hidden text-[11px] whitespace-nowrap text-muted sm:block">
+            <span className="mt-[5px] hidden text-[11px] whitespace-nowrap text-muted sm:block lg:hidden xl:block">
               {formatPrice(total)} · {t(count > 1 ? 'common.articles' : 'common.article', { n: count })}
             </span>
           </span>

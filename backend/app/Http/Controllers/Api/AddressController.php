@@ -16,7 +16,7 @@ class AddressController extends Controller
         return [
             'label' => ['sometimes', 'string', 'max:60'],
             'recipient_name' => ['required', 'string', 'max:150'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+()\s.-]{8,30}$/'],
+            'phone' => ['required', 'string', 'regex:'.\App\Support\Phone::REGEX],
             'address_line' => ['required', 'string', 'max:255'],
             'city' => ['required', 'string', 'max:120'],
             'region' => ['nullable', 'string', 'max:120'],

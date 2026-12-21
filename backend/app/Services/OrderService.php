@@ -30,17 +30,15 @@ class OrderService
         return (string) (Setting::find($key)?->value ?? config("shop.defaults.$key.0"));
     }
 
-    /** Prices are VAT-inclusive (FCFA, whole numbers): the VAT is extracted, not added. */
+    /** Prices are final (FCFA, whole numbers); there is no tax line. */
     public static function totals(float $subtotal): array
     {
-        $rate = (float) self::setting('vat_rate');
         $freeFrom = (float) self::setting('free_shipping_from');
         $shipping = ($subtotal <= 0 || ($freeFrom > 0 && $subtotal >= $freeFrom)) ? 0.0 : (float) self::setting('shipping_fee');
 
         return [
             'subtotal' => $subtotal,
             'shipping_fee' => $shipping,
-            'vat_amount' => round($subtotal * $rate / (100 + $rate)),
             'total_amount' => $subtotal + $shipping,
         ];
     }

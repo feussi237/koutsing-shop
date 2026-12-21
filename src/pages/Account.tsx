@@ -8,6 +8,7 @@ import { api, ApiError, type Paginated } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import { strongPassword } from './Register'
 import type { Address, Notification, Order, PartRequest } from '../lib/types'
+import PhoneField from '../components/PhoneField'
 
 type Status = { ok: boolean; text: string } | null
 const Message = ({ status }: { status: Status }) => (
@@ -42,7 +43,7 @@ function Profile() {
       <div className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
         <Field label={t('acc.fullName')} name="name" defaultValue={user?.name} required wrapperClass="sm:col-span-2" />
         <Field label={t('auth.email')} name="email" type="email" defaultValue={user?.email} required hint={t('acc.emailHint')} />
-        <Field label={t('auth.phone')} name="phone" type="tel" defaultValue={user?.phone} required />
+        <PhoneField label={t('auth.phone')} name="phone" defaultValue={user?.phone} required />
         <Field label={t('acc.currentPassword')} name="current_password" type="password" autoComplete="current-password" hint={t('acc.currentPasswordHint')} />
       </div>
       <button type="submit" className={button('primary', 'mt-6 h-[46px] w-full max-w-[295px] text-[13px]')}>{t('common.save')}</button>

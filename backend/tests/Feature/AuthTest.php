@@ -37,6 +37,21 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/register', $this->valid)->assertStatus(422)->assertJsonValidationErrors('email');
     }
 
+    public function test_phone_numbers_are_normalized_and_limited_to_supported_countries(): void
+    {
+        // Local Cameroon number (default) and Nigerian number with spaces both end up as +<code><number>.
+        $this->postJson('/api/auth/register', ['phone' => '699 12 34 56'] + $this->valid)->assertCreated();
+        $this->assertSame('+237699123456', User::first()->phone);
+
+        $this->postJson('/api/auth/register', ['phone' => '+234 803 123 4567', 'email' => 'ng@example.test'] + $this->valid)->assertCreated();
+        $this->assertSame('+2348031234567', User::where('email', 'ng@example.test')->first()->phone);
+
+        foreach (['+33612345678', '+243812345678', '+237abc'] as $bad) {
+            $this->postJson('/api/auth/register', ['phone' => $bad, 'email' => 'x'.md5($bad).'@example.test'] + $this->valid)
+                ->assertStatus(422)->assertJsonValidationErrors('phone');
+        }
+    }
+
     public function test_login_logout_and_me(): void
     {
         $user = $this->makeUser(['email' => 'a@example.test']);

@@ -14,30 +14,35 @@ export default function Dashboard() {
   const { data, error } = useResource<{ data: Stats }>('/admin/dashboard')
   if (!data) return <Loading error={error} />
   const s = data.data
-  const tiles = [
-    [l('CA aujourd’hui', 'Revenue today'), formatPrice(s.revenue_today), ''],
-    [l('CA du mois', 'Revenue this month'), formatPrice(s.revenue_month), ''],
-    [l('Commandes aujourd’hui', 'Orders today'), String(s.orders_today), ''],
-    [l('Clients', 'Customers'), String(s.customers), ''],
-    [l('Produits', 'Products'), String(s.products), ''],
+  const tiles: [string, string, string][] = [
+    [l('CA aujourd’hui', 'Revenue today'), formatPrice(s.revenue_today), '/admin/rapports'],
+    [l('CA du mois', 'Revenue this month'), formatPrice(s.revenue_month), '/admin/rapports'],
+    [l('Commandes aujourd’hui', 'Orders today'), String(s.orders_today), '/admin/commandes'],
+    [l('Clients', 'Customers'), String(s.customers), '/admin/clients'],
+    [l('Produits', 'Products'), String(s.products), '/admin/produits'],
     [l('Stock faible', 'Low stock'), String(s.low_stock), '/admin/stock'],
     [l('Demandes en attente', 'Pending requests'), String(s.pending_requests), '/admin/demandes'],
-    [l('CA total', 'Total revenue'), formatPrice(s.revenue_total), ''],
+    [l('CA total', 'Total revenue'), formatPrice(s.revenue_total), '/admin/rapports'],
   ]
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-[26px] font-bold">{l('Vue d’ensemble', 'Overview')}</h1>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map(([label, value, to]) => {
-          const inner = (<><p className="text-[12px] text-muted">{label}</p><p className="mt-2 text-[24px] font-bold">{value}</p></>)
-          return to ? <Link key={label} to={to} className={`${panel} p-5 hover:border-accent`}>{inner}</Link> : <div key={label} className={`${panel} p-5`}>{inner}</div>
+          return (
+            <Link key={label} to={to} className={`${panel} block p-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent`}>
+              <p className="text-[12px] text-muted">{label}</p>
+              <p className="mt-2 text-[24px] font-bold">{value}</p>
+              <p className="mt-2 text-[11px] font-medium text-accent">{l('Voir le détail', 'View details')} →</p>
+            </Link>
+          )
         })}
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={`${panel} p-5`}>
           <h2 className="text-[16px] font-semibold">{l('Commandes par statut', 'Orders by status')}</h2>
           <ul className="mt-3 space-y-2 text-[13px]">
-            {Object.entries(s.orders_by_status).map(([k, v]) => (<li key={k} className="flex justify-between"><Badge tone={orderTone(k)}>{k}</Badge><span className="font-semibold">{v}</span></li>))}
+            {Object.entries(s.orders_by_status).map(([k, v]) => (<li key={k}><Link to={`/admin/commandes?statut=${k}`} className="flex justify-between rounded px-1 py-[2px] hover:bg-soft"><Badge tone={orderTone(k)}>{k}</Badge><span className="font-semibold">{v}</span></Link></li>))}
           </ul>
         </section>
         <section className={`${panel} p-5`}>
@@ -51,7 +56,7 @@ export default function Dashboard() {
       <section className={`${panel} p-5`}>
         <h2 className="text-[16px] font-semibold">{l('Dernières commandes', 'Latest orders')}</h2>
         <ul className="mt-3 divide-y divide-line text-[13px]">
-          {s.recent_orders.map((o) => (<li key={o.order_number} className="flex flex-wrap justify-between gap-2 py-2"><span>{o.order_number} · {o.customer}</span><span><Badge tone={orderTone(o.status)}>{o.status}</Badge> {formatPrice(o.total_amount)}</span></li>))}
+          {s.recent_orders.map((o) => (<li key={o.order_number}><Link to={`/admin/commandes?commande=${encodeURIComponent(o.order_number)}`} className="flex flex-wrap justify-between gap-2 px-1 py-2 hover:bg-soft"><span>{o.order_number} · {o.customer}</span><span><Badge tone={orderTone(o.status)}>{o.status}</Badge> {formatPrice(o.total_amount)}</span></Link></li>))}
         </ul>
       </section>
     </div>

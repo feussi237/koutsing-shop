@@ -44,7 +44,7 @@ class OrderController extends Controller
         $data = $request->validate([
             'address_id' => ['required', 'integer'],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
-            'payer_phone' => ['nullable', 'string', 'regex:/^[0-9+()\s.-]{8,30}$/', 'required_if:payment_method,mobile_money'],
+            'payer_phone' => ['nullable', 'string', 'regex:'.\App\Support\Phone::REGEX, 'required_if:payment_method,mobile_money'],
             'customer_note' => ['nullable', 'string', 'max:500'],
         ]);
         $data['idempotency_key'] = $request->header('Idempotency-Key') ? substr($request->header('Idempotency-Key'), 0, 80) : null;
@@ -70,7 +70,7 @@ class OrderController extends Controller
         $order = $this->own($request, $number);
         $data = $request->validate([
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
-            'payer_phone' => ['nullable', 'string', 'regex:/^[0-9+()\s.-]{8,30}$/', 'required_if:payment_method,mobile_money'],
+            'payer_phone' => ['nullable', 'string', 'regex:'.\App\Support\Phone::REGEX, 'required_if:payment_method,mobile_money'],
             'transaction_ref' => ['nullable', 'string', 'max:120', Rule::unique('payments', 'transaction_ref')->ignore($order->payment?->id)],
         ]);
         $order = $this->orders->updatePayment($order, $data);

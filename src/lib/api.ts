@@ -1,4 +1,12 @@
 const TOKEN_KEY = 'koutsing-token'
+/** Les images téléversées arrivent en "/storage/…" ; en production (API sur un autre domaine) on préfixe l'origine de l'API. */
+export function assetUrl(src: string | null | undefined): string {
+  if (!src) return ''
+  const api = import.meta.env.VITE_API_URL as string | undefined
+  if (!src.startsWith('/storage/') || !api) return src
+  return `${api.replace(/\/$/, '').replace(/\/api$/, '')}${src}`
+}
+
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '/api'
 
 export const tokenStore = {

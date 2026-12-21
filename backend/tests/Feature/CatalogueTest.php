@@ -172,7 +172,7 @@ class CatalogueTest extends TestCase
         $p = Product::where('slug', $slug)->first();
         $id = \DB::table('orders')->insertGetId([
             'user_id' => $user->id, 'order_number' => 'KS-TEST-'.$user->id, 'subtotal' => $p->price, 'shipping_fee' => 0,
-            'vat_amount' => 0, 'total_amount' => $p->price, 'status' => 'delivered', 'payment_status' => 'paid',
+            'total_amount' => $p->price, 'status' => 'delivered', 'payment_status' => 'paid',
             'created_at' => now(), 'updated_at' => now(),
         ]);
         \DB::table('order_items')->insert(['order_id' => $id, 'product_id' => $p->id, 'product_name' => $p->name, 'product_sku' => $p->sku,
