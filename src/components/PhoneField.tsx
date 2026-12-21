@@ -61,10 +61,10 @@ export default function PhoneField({
           aria-label={lang === 'fr' ? 'Indicatif du pays' : 'Country code'}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className={`${box} !w-[118px] shrink-0 !px-2 ${className}`}
+          className={`${box} w-[104px]! shrink-0 px-2! ${className}`}
         >
           {COUNTRIES.map((c) => (
-            <option key={c.code} value={c.code}>{c.flag} +{c.code} {lang === 'fr' ? c.fr : c.en}</option>
+            <option key={c.code} value={c.code} title={lang === 'fr' ? c.fr : c.en}>{c.flag} +{c.code}</option>
           ))}
         </select>
         <input
