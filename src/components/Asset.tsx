@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/api'
 import { useState, type ImgHTMLAttributes } from 'react'
 
 /** Image de la maquette, avec emplacement réservé tant que le fichier est absent. */
@@ -15,7 +16,7 @@ export function Photo({ src, alt, className = '' }: ImgHTMLAttributes<HTMLImageE
       </div>
     )
   }
-  return <img src={src} alt={alt} onError={() => setFailed(String(src))} className={className} />
+  return <img src={assetUrl(src)} alt={alt} onError={() => setFailed(String(src))} className={className} />
 }
 
 export function Icon({ name, size }: { name: string; size: number }) {

@@ -20,7 +20,6 @@ class Order extends Model
             'payment_status' => PaymentStatus::class,
             'subtotal' => 'decimal:2',
             'shipping_fee' => 'decimal:2',
-            'vat_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'cancelled_at' => 'datetime',
         ];

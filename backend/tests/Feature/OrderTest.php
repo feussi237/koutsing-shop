@@ -59,7 +59,7 @@ class OrderTest extends TestCase
         $subtotal = (float) $p->price * 2;
         $totals = OrderService::totals($subtotal);
         $this->assertEquals($totals['total_amount'], $res->json('data.total_amount'));
-        $this->assertEquals($totals['vat_amount'], $res->json('data.vat_amount'));
+        $this->assertNull($res->json('data.vat_amount'));
 
         $this->assertSame($before - 2, $p->fresh()->stock_quantity);
         $this->assertDatabaseHas('stock_movements', ['product_id' => $p->id, 'quantity' => -2, 'stock_after' => $before - 2, 'reference_type' => 'order']);
@@ -73,7 +73,7 @@ class OrderTest extends TestCase
     {
         $this->assertEquals(3870, OrderService::totals(10000)['shipping_fee']);
         $this->assertEquals(0, OrderService::totals(50000)['shipping_fee']);
-        $this->assertEquals(round(120000 * 19.25 / 119.25), OrderService::totals(120000)['vat_amount']);
+        $this->assertArrayNotHasKey('vat_amount', OrderService::totals(120000));
     }
 
     public function test_idempotency_key_prevents_duplicate_orders(): void

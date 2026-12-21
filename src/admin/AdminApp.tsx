@@ -35,7 +35,7 @@ export default function AdminApp() {
 
   return (
     <div className="min-h-screen bg-canvas md:grid md:grid-cols-[250px_minmax(0,1fr)]">
-      <aside className="border-b border-line bg-ink p-4 text-footer md:min-h-screen md:border-r md:border-b-0">
+      <aside className="flex flex-col border-b border-line bg-ink p-4 text-footer md:sticky md:top-0 md:h-screen md:self-start md:overflow-y-auto md:border-r md:border-b-0">
         <p className="text-[18px] font-bold text-white">KOUTSING SHOP</p>
         <p className="text-[11px]">{l('Administration', 'Administration')}</p>
         <nav aria-label="Administration" className="mt-4 flex gap-1 overflow-x-auto md:flex-col">
@@ -43,7 +43,7 @@ export default function AdminApp() {
             <NavLink key={to} to={`/admin/${to}`} end={to === ''} className={({ isActive }) => `rounded-[4px] px-3 py-2 text-[13px] whitespace-nowrap ${isActive ? 'bg-accent font-semibold text-white' : 'hover:bg-[#2b3540]'}`}>{label}</NavLink>
           ))}
         </nav>
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-[12px]">
+        <div className="mt-6 flex flex-wrap items-center gap-3 pb-2 text-[12px] md:mt-auto md:pt-6">
           <Link to="/" className="underline">{l('Voir la boutique', 'View shop')}</Link>
           <select aria-label="Langue" value={lang} onChange={(e) => setLang(e.target.value as 'fr' | 'en')} className="rounded bg-white px-1 text-ink"><option value="fr">FR</option><option value="en">EN</option></select>
           <button type="button" onClick={() => void logout()} className="underline">{l('Déconnexion', 'Sign out')}</button>

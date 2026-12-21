@@ -323,7 +323,6 @@ CREATE TABLE `orders` (
   `order_number` varchar(40) NOT NULL,
   `subtotal` decimal(12,2) NOT NULL,
   `shipping_fee` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `vat_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
   `total_amount` decimal(12,2) NOT NULL,
   `status` enum('pending','confirmed','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',
   `payment_status` enum('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',
@@ -724,4 +723,4 @@ CREATE TABLE `vehicle_models` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-16  7:25:06
+-- Dump completed on 2026-12-21  9:55:22

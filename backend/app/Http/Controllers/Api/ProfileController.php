@@ -22,7 +22,7 @@ class ProfileController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'email' => ['sometimes', 'required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['sometimes', 'required', 'string', 'regex:/^[0-9+()\s.-]{8,30}$/'],
+            'phone' => ['sometimes', 'required', 'string', 'regex:'.\App\Support\Phone::REGEX],
             'locale' => ['sometimes', 'in:fr,en'],
             'current_password' => ['required_with:email', 'string'],
         ]);

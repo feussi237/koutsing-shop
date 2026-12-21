@@ -27,7 +27,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:190', 'unique:users,email'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+()\s.-]{8,30}$/'],
+            'phone' => ['required', 'string', 'regex:'.\App\Support\Phone::REGEX],
             'password' => ['required', 'confirmed', self::passwordRule()],
             'locale' => ['nullable', 'in:fr,en'],
         ]);

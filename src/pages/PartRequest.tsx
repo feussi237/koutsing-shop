@@ -4,6 +4,7 @@ import { Breadcrumb, Field, button, card, container } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useT } from '../i18n'
 import { api, ApiError } from '../lib/api'
+import PhoneField from '../components/PhoneField'
 
 /** « Pièce introuvable ? » — ouverte aux visiteurs comme aux clients connectés. */
 export default function PartRequest() {
@@ -60,7 +61,7 @@ export default function PartRequest() {
             {!user && (
               <>
                 <Field label={`${t('req.name')} *`} name="contact_name" error={errors.contact_name} autoComplete="name" />
-                <Field label={t('auth.phone')} name="contact_phone" type="tel" error={errors.contact_phone} autoComplete="tel" />
+                <PhoneField label={t('auth.phone')} name="contact_phone" error={errors.contact_phone} />
                 <Field label={t('auth.email')} name="contact_email" type="email" error={errors.contact_email} autoComplete="email" wrapperClass="sm:col-span-2" />
               </>
             )}

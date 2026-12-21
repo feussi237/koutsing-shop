@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
+import PhoneField from '../components/PhoneField'
 import { Checkbox, Field, button } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useT } from '../i18n'
@@ -53,7 +54,7 @@ export default function Register() {
     if (!v('first')) found.first = t('auth.required')
     if (!v('last')) found.last = t('auth.required')
     if (!/^\S+@\S+\.\S+$/.test(v('email'))) found.email = t('auth.emailInvalid')
-    if (v('phone').replace(/\D/g, '').length < 8) found.phone = t('auth.phoneInvalid')
+    if (v('phone').replace(/\D/g, '').length < 9) found.phone = t('auth.phoneInvalid')
     if (!strongPassword(String(data.get('password')))) found.password = t('auth.passwordRule')
     if (data.get('confirmation') !== data.get('password')) found.confirmation = t('auth.passwordMismatch')
     if (!data.get('conditions')) found.conditions = t('checkout.acceptTerms')
@@ -112,7 +113,7 @@ export default function Register() {
           <Field label={`${t('auth.lastName')} *`} {...field('last')} autoComplete="family-name" />
         </div>
         <Field label={`${t('auth.email')} *`} {...field('email')} type="email" autoComplete="email" placeholder="vous@exemple.com" />
-        <Field label={`${t('auth.phone')} *`} {...field('phone')} type="tel" autoComplete="tel" placeholder="6XX XX XX XX" />
+        <PhoneField label={`${t('auth.phone')} *`} name="phone" error={errors.phone?.[0]} className={input} labelClass={labelClass} />
         <PasswordField label={`${t('auth.password')} *`} name="password" error={errors.password} hint={t('auth.passwordRule')} />
         <PasswordField label={`${t('auth.confirmPassword')} *`} name="confirmation" error={errors.confirmation} />
         <div className="flex flex-col gap-4 text-[12px] leading-[18px] text-muted">

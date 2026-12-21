@@ -1,3 +1,4 @@
+import PhoneField from '../components/PhoneField'
 import { useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { btn, errMessage, inputCls, Loading, Notice, panel, td, th, useL, useResource } from './shared'
@@ -61,7 +62,7 @@ export default function Catalog() {
             <>
               {field('name', l('Nom', 'Name'), 'text', true)}
               {kind === 'categories' && field('description', 'Description')}
-              {kind === 'suppliers' && <>{field('phone', l('Téléphone', 'Phone'))}{field('email', 'E-mail', 'email')}{field('address', l('Adresse', 'Address'))}</>}
+              {kind === 'suppliers' && <><PhoneField name="phone" label={l('Téléphone', 'Phone')} defaultValue={(cur as Item | undefined)?.phone} labelClass="mb-1 text-[11px]" className="h-[38px] text-[13px]" />{field('email', 'E-mail', 'email')}{field('address', l('Adresse', 'Address'))}</>}
             </>
           )}
           <div className="flex gap-3 sm:col-span-2"><button className={btn('primary')} type="submit">{l('Enregistrer', 'Save')}</button><button type="button" className={btn()} onClick={() => setEditing(null)}>{l('Annuler', 'Cancel')}</button></div>

@@ -25,7 +25,7 @@ class ReferenceDataController extends Controller
             'brands' => ['model' => Brand::class, 'slug' => true, 'usedBy' => 'products', 'rules' => fn ($id) => [
                 'name' => ['required', 'string', 'max:120', Rule::unique('brands', 'name')->ignore($id)], 'logo' => ['nullable', 'string', 'max:255']]],
             'suppliers' => ['model' => Supplier::class, 'slug' => false, 'usedBy' => null, 'rules' => fn ($id) => [
-                'name' => ['required', 'string', 'max:150', Rule::unique('suppliers', 'name')->ignore($id)], 'phone' => ['nullable', 'string', 'max:30'],
+                'name' => ['required', 'string', 'max:150', Rule::unique('suppliers', 'name')->ignore($id)], 'phone' => ['nullable', 'string', 'regex:'.\App\Support\Phone::REGEX],
                 'email' => ['nullable', 'email', 'max:190'], 'address' => ['nullable', 'string', 'max:255']]],
             'vehicle-makes' => ['model' => VehicleMake::class, 'slug' => false, 'usedBy' => 'models', 'rules' => fn ($id) => [
                 'name' => ['required', 'string', 'max:120', Rule::unique('vehicle_makes', 'name')->ignore($id)], 'logo' => ['nullable', 'string', 'max:255']]],

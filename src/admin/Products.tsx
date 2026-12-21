@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Photo } from '../components/Asset'
 import { api } from '../lib/api'
 import { formatPrice } from '../lib/format'
@@ -47,7 +47,47 @@ function StockPanel({ product, onChange }: { product: ApiProduct; onChange: () =
   )
 }
 
-function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolean) => void }) {
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024
+const MAX_IMAGES = 10
+
+/** Photos choisies avant l'enregistrement d'un nouveau produit (téléversées juste après sa création). */
+function PendingImages({ files, setFiles, setMsg }: { files: File[]; setFiles: (f: File[]) => void; setMsg: (m: { ok: boolean; text: string } | null) => void }) {
+  const l = useL()
+  const urls = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
+  useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls])
+  const add = (list: FileList | null) => {
+    if (!list) return
+    const rejected: string[] = []
+    for (const f of Array.from(list)) if (!IMAGE_TYPES.includes(f.type) || f.size > MAX_IMAGE_BYTES) rejected.push(f.name)
+    const next = [...files, ...Array.from(list).filter((f) => !rejected.includes(f.name))].slice(0, MAX_IMAGES)
+    setFiles(next)
+    setMsg(rejected.length ? { ok: false, text: l(`Fichier refusé (JPG, PNG ou WebP, 4 Mo max) : ${rejected.join(', ')}`, `File rejected (JPG, PNG or WebP, 4 MB max): ${rejected.join(', ')}`) } : null)
+  }
+  return (
+    <fieldset className="sm:col-span-3">
+      <legend className="text-[11px] font-medium">{l('Photos du produit', 'Product photos')} ({files.length}/{MAX_IMAGES})</legend>
+      <div className="mt-2 flex flex-wrap gap-3">
+        {files.map((f, i) => (
+          <div key={`${f.name}-${i}`} className="relative">
+            <img src={urls[i]} alt={f.name} className="h-[72px] w-[86px] rounded border border-line bg-white object-contain" />
+            {i === 0 && <span className="absolute bottom-0 left-0 rounded-tr bg-ink px-1 text-[9px] text-white">{l('Principale', 'Main')}</span>}
+            <button type="button" aria-label={l('Retirer', 'Remove')} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-danger text-[12px] leading-none text-white">×</button>
+          </div>
+        ))}
+        {files.length < MAX_IMAGES && (
+          <label className="flex h-[72px] w-[86px] cursor-pointer flex-col items-center justify-center rounded border border-dashed border-line bg-soft text-center text-[11px] font-semibold">
+            + {l('Photo', 'Photo')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = '' }} />
+          </label>
+        )}
+      </div>
+      <p className="mt-1 text-[11px] text-muted">{l('JPG, PNG ou WebP · 4 Mo max par photo · la première est la photo principale.', 'JPG, PNG or WebP · 4 MB max each · the first one is the main photo.')}</p>
+    </fieldset>
+  )
+}
+
+function Editor({ id, onClose, onSwitch }: { id: number | 'new'; onClose: (changed: boolean) => void; onSwitch: (id: number) => void }) {
   const l = useL()
   const cats = useResource<{ data: Ref[] }>('/admin/ref/categories')
   const brands = useResource<{ data: Ref[] }>('/admin/ref/brands')
@@ -61,6 +101,8 @@ function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolea
   const [modelFilter, setModelFilter] = useState('')
   const [specs, setSpecs] = useState<{ label: string; value: string }[]>([])
   const [changed, setChanged] = useState(false)
+  const [pending, setPending] = useState<File[]>([])
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (id !== 'new' && existing.data && 'data' in existing.data && !Array.isArray(existing.data.data)) {
@@ -86,11 +128,30 @@ function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolea
     }
     if (id === 'new') body.stock_quantity = Number(v('stock_quantity') || 0)
     setErrors({})
+    if (saving) return // évite les doubles envois (deux produits identiques)
+    setSaving(true)
     try {
       const res = await api<{ data: ApiProduct }>(id === 'new' ? '/admin/products' : `/admin/products/${id}`, { method: id === 'new' ? 'POST' : 'PUT', body })
       setChanged(true)
       if (id === 'new') {
-        onClose(true)
+        const failed: string[] = []
+        for (const file of pending) {
+          const fd = new FormData()
+          fd.append('image', file)
+          try {
+            await api(`/admin/products/${res.data.id}/images`, { method: 'POST', body: fd })
+          } catch {
+            failed.push(file.name)
+          }
+        }
+        if (failed.length === 0) {
+          onClose(true)
+          return
+        }
+        // Le produit existe déjà : on passe en modification pour pouvoir renvoyer les photos en échec.
+        setPending([])
+        setMsg({ ok: false, text: l(`Produit créé, mais ces photos n'ont pas pu être envoyées : ${failed.join(', ')}. Ajoutez-les ci-dessous.`, `Product created, but these photos failed to upload: ${failed.join(', ')}. Add them below.`) })
+        onSwitch(res.data.id)
         return
       }
       await api(`/admin/products/${id}/compatibility`, { method: 'PUT', body: { vehicle_model_ids: [...compat] } })
@@ -99,6 +160,8 @@ function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolea
     } catch (err) {
       setErrors((err as { errors?: Record<string, string[]> }).errors ?? {})
       setMsg({ ok: false, text: errMessage(err) })
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -134,7 +197,7 @@ function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolea
         <Label text={l('Catégorie *', 'Category *')}><select name="category_id" defaultValue={p?.category?.id} required className={inputCls}>{cats.data.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Label>
         <Label text={l('Marque *', 'Brand *')}><select name="brand_id" defaultValue={p?.brand?.id} required className={inputCls}>{brands.data.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Label>
         <Label text={l('Fournisseur', 'Supplier')}><select name="supplier_id" defaultValue={p?.supplier_id ?? ''} className={inputCls}><option value="">—</option>{suppliers.data.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Label>
-        <Label text={l('Prix TTC (FCFA) *', 'Price incl. VAT *')}><input name="price" type="number" min={0} step="1" defaultValue={p?.price} required className={inputCls} aria-invalid={!!err('price')} />{err('price') && <span className="text-danger">{err('price')}</span>}</Label>
+        <Label text={l('Prix (FCFA) *', 'Price (FCFA) *')}><input name="price" type="number" min={0} step="1" defaultValue={p?.price} required className={inputCls} aria-invalid={!!err('price')} />{err('price') && <span className="text-danger">{err('price')}</span>}</Label>
         <Label text={l('Ancien prix (promo)', 'Old price (sale)')}><input name="old_price" type="number" min={0} step="1" defaultValue={p?.old_price ?? ''} className={inputCls} aria-invalid={!!err('old_price')} />{err('old_price') && <span className="text-danger">{err('old_price')}</span>}</Label>
         {id === 'new' && <Label text={l('Stock initial', 'Initial stock')}><input name="stock_quantity" type="number" min={0} defaultValue={0} className={inputCls} /></Label>}
         <Label text={l('Seuil de stock faible', 'Low-stock threshold')}><input name="low_stock_threshold" type="number" min={0} defaultValue={p?.low_stock_threshold ?? 10} className={inputCls} /></Label>
@@ -151,20 +214,18 @@ function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolea
           ))}
           <button type="button" className={`${btn()} mt-2`} onClick={() => setSpecs([...specs, { label: '', value: '' }])}>+ {l('Ajouter une ligne', 'Add a row')}</button>
         </fieldset>
+        {id === 'new' && <PendingImages files={pending} setFiles={setPending} setMsg={setMsg} />}
         <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="status" defaultChecked={p?.status ?? true} /> {l('Visible dans la boutique', 'Visible in shop')}</label>
         <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="is_best_seller" defaultChecked={p?.is_best_seller} /> {l('Meilleure vente', 'Best seller')}</label>
-        <div className="flex items-center gap-3 sm:col-span-3"><button type="submit" className={btn('primary')}>{l('Enregistrer', 'Save')}</button>{msg && <Notice ok={msg.ok}>{msg.text}</Notice>}</div>
+        <div className="flex items-center gap-3 sm:col-span-3"><button type="submit" disabled={saving} className={btn('primary')}>{saving ? l('Enregistrement…', 'Saving…') : l('Enregistrer', 'Save')}</button>{msg && <Notice ok={msg.ok}>{msg.text}</Notice>}</div>
       </form>
 
       {p && id !== 'new' && (
         <>
           <section className={`${panel} p-5`}>
             <h3 className="text-[15px] font-semibold">{l('Images', 'Images')}</h3>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {p.images.map((src, i) => (<Photo key={`${src}-${i}`} src={src} alt={p.name} className="h-[72px] w-[86px] object-contain" />))}
-            </div>
             <label className="mt-3 inline-flex cursor-pointer rounded-[5px] border border-dashed border-line bg-soft px-4 py-3 text-[12px] font-semibold">+ {l('Ajouter des photos (JPG, PNG, WebP · 4 Mo max)', 'Add photos (JPG, PNG, WebP · 4 MB max)')}<input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" onChange={(e) => void upload(e.target.files)} /></label>
-            <ImageList productId={p.id} onChange={() => { existing.reload(); setChanged(true) }} />
+            <ImageList key={p.images.join('|')} productId={p.id} onChange={() => { existing.reload(); setChanged(true) }} />
           </section>
           <section className={`${panel} p-5`}>
             <h3 className="text-[15px] font-semibold">{l('Véhicules compatibles', 'Compatible vehicles')} ({compat.size})</h3>
@@ -181,14 +242,20 @@ function Editor({ id, onClose }: { id: number | 'new'; onClose: (changed: boolea
   )
 }
 
-/** Suppression d'images : on liste les images avec leur identifiant (route admin dédiée). */
+/** Images du produit avec miniature et bouton de suppression (route admin dédiée). */
 function ImageList({ productId, onChange }: { productId: number; onChange: () => void }) {
   const l = useL()
   const { data, reload } = useResource<{ data: { id: number; url: string }[] }>(`/admin/products/${productId}/images`)
-  if (!data?.data.length) return null
+  if (!data?.data.length) return <p className="mt-3 text-[12px] text-muted">{l('Aucune photo pour le moment.', 'No photos yet.')}</p>
   return (
-    <ul className="mt-3 flex flex-wrap gap-2 text-[11px]">
-      {data.data.map((i) => (<li key={i.id} className="flex items-center gap-1 rounded border border-line px-2 py-1">#{i.id}<button type="button" className="text-danger" onClick={async () => { await api(`/admin/product-images/${i.id}`, { method: 'DELETE' }); reload(); onChange() }}>{l('Supprimer', 'Delete')}</button></li>))}
+    <ul className="mt-3 flex flex-wrap gap-3">
+      {data.data.map((i, idx) => (
+        <li key={i.id} className="relative">
+          <Photo src={i.url} alt="" className="h-[72px] w-[86px] rounded border border-line bg-white object-contain" />
+          {idx === 0 && <span className="absolute bottom-0 left-0 rounded-tr bg-ink px-1 text-[9px] text-white">{l('Principale', 'Main')}</span>}
+          <button type="button" aria-label={l('Supprimer la photo', 'Delete photo')} className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-danger text-[12px] leading-none text-white" onClick={async () => { if (window.confirm(l('Supprimer cette photo ?', 'Delete this photo?'))) { await api(`/admin/product-images/${i.id}`, { method: 'DELETE' }); reload(); onChange() } }}>×</button>
+        </li>
+      ))}
     </ul>
   )
 }
@@ -202,7 +269,7 @@ export default function Products() {
   const [page, setPage] = useState(1)
   const { data, error, reload } = useResource<Page<ApiProduct>>('/admin/products', { q, trashed, low_stock: lowStock ? 1 : undefined, page, per_page: 15 })
 
-  if (editing !== null) return <Editor id={editing} onClose={(c) => { setEditing(null); if (c) reload() }} />
+  if (editing !== null) return <Editor id={editing} onSwitch={setEditing} onClose={(c) => { setEditing(null); if (c) reload() }} />
 
   const remove = async (p: ApiProduct) => { if (window.confirm(l(`Supprimer « ${p.name} » ? Il sera masqué mais conservé dans les commandes.`, `Delete “${p.name}”? It is hidden but kept in past orders.`))) { await api(`/admin/products/${p.id}`, { method: 'DELETE' }); reload() } }
   const restore = async (p: ApiProduct) => { await api(`/admin/products/${p.id}/restore`, { method: 'POST' }); reload() }

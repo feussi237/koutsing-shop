@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { api } from '../lib/api'
 import { formatPrice } from '../lib/format'
 import type { Order } from '../lib/types'
@@ -68,10 +69,13 @@ function Detail({ number, onClose, onChange }: { number: string; onClose: () => 
 
 export default function Orders() {
   const l = useL()
-  const [status, setStatus] = useState('')
+  // Liens depuis le tableau de bord : ?statut=pending filtre la liste, ?commande=N° ouvre le détail.
+  const [params] = useSearchParams()
+  const initialStatus = params.get('statut') ?? ''
+  const [status, setStatus] = useState(STATUSES.includes(initialStatus) ? initialStatus : '')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(params.get('commande'))
   const { data, error, reload } = useResource<Page<Order>>('/admin/orders', { status, q, page, per_page: 15 })
   return (
     <div className="flex flex-col gap-4">
