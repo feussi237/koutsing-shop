@@ -71,13 +71,14 @@ function Languages() {
             <span><strong>{g.code.toUpperCase()}</strong> · {g.name} {g.is_default && <span className="text-success">({l('par défaut', 'default')})</span>}</span>
             <span className="flex gap-2">
               <button type="button" className={btn()} onClick={() => void update(g.code, { is_active: !g.is_active })}>{g.is_active ? l('Désactiver', 'Deactivate') : l('Activer', 'Activate')}</button>
-              {!g.is_default && <button type="button" className={btn()} onClick={() => void update(g.code, { is_defaultKing2371@: true })}>{l('Définir par défaut', 'Make default')}</button>}
+              {!g.is_default && <button type="button" className={btn()} onClick={() => void update(g.code, { is_default: true })}>{l('Définir par défaut', 'Make default')}</button>}
             </span>
           </li>
         ))}
       </ul>
       {msg && <Notice ok={msg.ok}>{msg.text}</Notice>}
-      </section>
+      <form onSubmit={add} className="mt-3 flex flex-wrap gap-2"><input name="code" maxLength={2} required placeholder="es" aria-label="Code" className={`${inputCls} w-20`} /><input name="name" required placeholder="Español" aria-label={l('Nom', 'Name')} className={`${inputCls} max-w-[200px]`} /><button className={btn()} type="submit">+ {l('Ajouter', 'Add')}</button></form>
+    </section>
   )
 }
 
