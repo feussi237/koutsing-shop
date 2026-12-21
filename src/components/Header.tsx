@@ -34,7 +34,7 @@ export default function Header() {
   const { total, count } = useCart()
   const { user, logout } = useAuth()
   const { settings } = useSettings()
-  const { t } = useT()
+  const { t, lang } = useT()
   const [params] = useSearchParams()
   const location = useLocation()
   const [query, setQuery] = useState(params.get('q') ?? '')
@@ -73,8 +73,7 @@ export default function Header() {
 
       <div className={`${container} flex flex-wrap items-center gap-y-3 py-3 lg:h-[92px] lg:flex-nowrap lg:py-0`}>
         <Link to="/" className="mr-auto shrink-0 lg:-mt-[6px] lg:mr-0 lg:w-[326px]">
-          <span className="block text-[22px] font-bold whitespace-nowrap sm:text-[37px] lg:text-[30px] xl:text-[37px]">{settings.shop_name}</span>
-          <span className="block pl-0.5 text-[8px] font-semibold text-muted">{t('header.slogan')}</span>
+          <img src={lang === 'en' ? '/logo-en.svg' : '/logo.svg'} alt={settings.shop_name} width={355} height={72} className="h-[44px] w-auto sm:h-[58px] lg:h-[66px]" />
         </Link>
 
         <form role="search" onSubmit={search} className="order-last flex h-12 w-full items-center gap-[14px] rounded-[6px] bg-soft px-4 lg:order-none lg:-mt-[14px] lg:w-auto lg:max-w-[571px] lg:flex-1">
