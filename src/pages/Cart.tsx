@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Photo } from '../components/Asset'
+import { ZoomPhoto } from '../components/Asset'
 import OrderSummary from '../components/OrderSummary'
 import Reassurance from '../components/Reassurance'
 import Steps from '../components/Steps'
@@ -16,7 +16,7 @@ function CartItem({ product, quantity, available }: CartLine) {
 
   return (
     <li className="mx-[19px] grid grid-cols-[80px_1fr] gap-x-4 border-b border-line py-[27px] last:border-0 sm:grid-cols-[137px_1fr_auto_121px] sm:gap-x-5 lg:grid-cols-[80px_1fr] xl:min-h-[170px] xl:grid-cols-[137px_1fr_auto_121px]">
-      <Photo src={product.image} alt={name} className="h-[116px] w-full object-contain" />
+      <ZoomPhoto src={product.image} alt={name} className="h-[116px] w-full object-contain" />
       <div>
         <p className="text-[10px] font-bold text-muted uppercase">{product.brand}</p>
         <h2 className="mt-[10px] text-[17px] font-semibold">

@@ -9,8 +9,19 @@
     <meta name="theme-color" content="#17212b" />
     <title>Koutsing Shop - La bonne pièce, du premier coup</title>
     <meta name="description" content="Pièces auto de confiance pour votre véhicule et votre budget." />
+    <style>
+      #boot-splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#17212b;transition:opacity .35s ease}
+      #boot-splash.hide{opacity:0;pointer-events:none}
+      #boot-splash img{width:72px;height:72px;animation:bs-pulse 1.4s ease-in-out infinite}
+      #boot-splash .bar{width:180px;height:4px;border-radius:9999px;background:rgba(255,255,255,.15);overflow:hidden}
+      #boot-splash .bar i{display:block;width:50%;height:100%;border-radius:9999px;background:#e94826;animation:bs-slide 1.2s ease-in-out infinite}
+      @keyframes bs-slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+      @keyframes bs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+      @media (prefers-reduced-motion:reduce){#boot-splash img,#boot-splash .bar i{animation:none}}
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="status" aria-label="Chargement"><img src="/logo-mark.svg" alt="" /><div class="bar"><i></i></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

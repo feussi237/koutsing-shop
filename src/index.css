@@ -71,3 +71,15 @@
     url('/assets/price-cursor.svg') center / contain no-repeat,
     radial-gradient(circle, #fff 4px, var(--color-accent) 4.5px);
 }
+
+/* Chargements : disque de frein, barre de progression, logo qui pulse */
+@keyframes brake-spin { 0% { transform: rotate(0deg); } 60% { transform: rotate(300deg); } 100% { transform: rotate(360deg); } }
+@keyframes loader-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes loader-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: .85; } }
+.brake-disc-spin { animation: brake-spin 1.1s cubic-bezier(.45, .05, .35, 1) infinite; }
+.page-loader-bar { animation: loader-slide 1.2s ease-in-out infinite; }
+.page-loader-pulse { animation: loader-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .brake-disc-spin { animation-duration: 3s; animation-timing-function: linear; }
+  .page-loader-bar, .page-loader-pulse { animation: none; }
+}

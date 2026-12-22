@@ -1,18 +1,30 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import Layout from './components/Layout'
-import Account from './pages/Account'
-import AdminApp from './admin/AdminApp'
-import Cart from './pages/Cart'
+import { busy } from './lib/busy'
+import { PageLoader, TopProgress } from './components/Loaders'
+/** React.lazy + barre de chargement du haut de page pendant le téléchargement du module
+ *  (react-router garde l'ancienne page affichée pendant ce temps, le Suspense n'apparaît donc pas). */
+function lazyPage<T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) {
+  return lazy(() => {
+    busy.begin()
+    return factory().finally(() => busy.end())
+  })
+}
+
+const Account = lazyPage(() => import('./pages/Account'))
+const AdminApp = lazyPage(() => import('./admin/AdminApp'))
+const Cart = lazyPage(() => import('./pages/Cart'))
 import Catalogue from './pages/Catalogue'
-import Checkout from './pages/Checkout'
-import Login from './pages/Login'
-import NotFound from './pages/NotFound'
-import PartRequest from './pages/PartRequest'
-import { ForgotPassword, ResetPassword } from './pages/PasswordReset'
-import Product from './pages/Product'
-import Register from './pages/Register'
-import Reviews from './pages/Reviews'
+const Checkout = lazyPage(() => import('./pages/Checkout'))
+const Login = lazyPage(() => import('./pages/Login'))
+const NotFound = lazyPage(() => import('./pages/NotFound'))
+const PartRequest = lazyPage(() => import('./pages/PartRequest'))
+const ForgotPassword = lazyPage(() => import('./pages/PasswordReset').then((m) => ({ default: m.ForgotPassword })))
+const ResetPassword = lazyPage(() => import('./pages/PasswordReset').then((m) => ({ default: m.ResetPassword })))
+const Product = lazyPage(() => import('./pages/Product'))
+const Register = lazyPage(() => import('./pages/Register'))
+const Reviews = lazyPage(() => import('./pages/Reviews'))
 
 export default function App() {
   const { pathname } = useLocation()
@@ -22,6 +34,9 @@ export default function App() {
   }, [pathname])
 
   return (
+    <>
+    <TopProgress />
+    <Suspense fallback={<PageLoader fullscreen />}>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Catalogue />} />
@@ -39,5 +54,7 @@ export default function App() {
       </Route>
       <Route path="admin/*" element={<AdminApp />} />
     </Routes>
+    </Suspense>
+    </>
   )
 }

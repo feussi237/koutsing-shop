@@ -12,6 +12,15 @@ import { SettingsProvider } from './context/SettingsContext'
 import { I18nProvider } from './i18n'
 import './index.css'
 
+// Retire l'écran de démarrage (défini dans index.html) une fois l'application affichée.
+const hideSplash = () => {
+  const splash = document.getElementById('boot-splash')
+  if (!splash) return
+  splash.classList.add('hide')
+  window.setTimeout(() => splash.remove(), 400)
+}
+window.addEventListener('load', () => window.setTimeout(hideSplash, 250))
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

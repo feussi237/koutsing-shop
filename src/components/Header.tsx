@@ -49,7 +49,7 @@ export default function Header() {
   // Pastille de notifications non lues (rechargée à chaque changement de page)
   useEffect(() => {
     if (!user) return setUnread(0)
-    api<{ unread_count: number }>('/notifications', { query: { per_page: 1 } }).then((r) => setUnread(r.unread_count)).catch(() => {})
+    api<{ unread_count: number }>('/notifications', { query: { per_page: 1 }, silent: true }).then((r) => setUnread(r.unread_count)).catch(() => {})
   }, [user, location.pathname])
 
   const search = (e: FormEvent) => {

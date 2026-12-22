@@ -6,6 +6,7 @@ import Reassurance from '../components/Reassurance'
 import { Breadcrumb, Checkbox, button, container, inputClass } from '../components/ui'
 import { useT } from '../i18n'
 import { api, type Paginated } from '../lib/api'
+import { BrakeDisc, SearchLoader } from '../components/Loaders'
 import { formatNumber, formatPrice } from '../lib/format'
 import { toProduct, type ApiProduct, type Product, type VehicleMake } from '../lib/types'
 
@@ -344,12 +345,18 @@ export default function Catalogue() {
                 <button type="button" onClick={() => setParams(new URLSearchParams(params))} className={button('primary', 'mt-4 h-11 px-5 text-[13px]')}>{t('common.retry')}</button>
               </div>
             ) : state === 'loading' && !products.length ? (
-              <p className="mt-10 text-center text-[13px] text-muted">{t('common.loading')}</p>
+              <SearchLoader />
             ) : products.length ? (
-              <div className={`mt-[18px] grid grid-cols-1 gap-x-4 gap-y-[18px] sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 ${state === 'loading' ? 'opacity-60' : ''}`}>
+              <div className="relative">
+              {state === 'loading' && (
+                <div className="pointer-events-none absolute inset-x-0 top-16 z-20 flex justify-center"><div className="rounded-full bg-white p-2 shadow-lg"><BrakeDisc size={56} /></div></div>
+              )}
+              <div aria-busy={state === 'loading'} className={`mt-[18px] grid grid-cols-1 gap-x-4 gap-y-[18px] sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 ${state === 'loading' ? 'opacity-50 transition-opacity' : ''}`}>
+
                 {products.map((p) => (
                   <ProductCard key={p.id} product={p} compatible={vehicleSelected ? true : null} />
                 ))}
+              </div>
               </div>
             ) : (
               <div className="mt-[18px] rounded-[6px] border border-line bg-white p-10 text-center">
