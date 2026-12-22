@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { Photo } from '../components/Asset'
+import { ZoomPhoto } from '../components/Asset'
 import { Breadcrumb, Field, button, container } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useT } from '../i18n'
@@ -113,7 +113,7 @@ export default function Reviews() {
       </div>
 
       <div className="flex flex-col gap-6 rounded-[7px] border border-line bg-white p-5 sm:flex-row sm:items-center">
-        <Photo src={p.image} alt={p.name} className="h-[84px] w-[112px] shrink-0 object-contain" />
+        <ZoomPhoto src={p.image} alt={p.name} boxClassName="shrink-0" className="h-[84px] w-[112px] object-contain" />
         <div className="flex flex-1 flex-col gap-1">
           <p className="text-[12px] leading-[18px] font-semibold text-muted"><span className="uppercase">{p.brand}</span>&nbsp; • &nbsp;{t('card.ref')} {p.reference}</p>
           <h2 className="text-[20px] leading-[30px] font-bold">{p.name}</h2>

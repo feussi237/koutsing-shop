@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Footer from './Footer'
 import Header from './Header'
+import { PageLoader } from './Loaders'
 import WhatsAppButton from './WhatsAppButton'
 
 export default function Layout() {
@@ -10,7 +12,9 @@ export default function Layout() {
       {/* La clé resynchronise le champ de recherche avec l'URL */}
       <Header key={search} />
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <WhatsAppButton />

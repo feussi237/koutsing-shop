@@ -7,6 +7,8 @@ export function assetUrl(src: string | null | undefined): string {
   return `${api.replace(/\/$/, '').replace(/\/api$/, '')}${src}`
 }
 
+import { busy } from './busy'
+
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '/api'
 
 export const tokenStore = {
@@ -53,9 +55,20 @@ type Options = {
   query?: Record<string, string | number | boolean | undefined | null>
   headers?: Record<string, string>
   signal?: AbortSignal
+  /** Requête d'arrière-plan : n'affiche pas la barre de chargement. */
+  silent?: boolean
 }
 
-export async function api<T = unknown>(path: string, { method = 'GET', body, query, headers = {}, signal }: Options = {}): Promise<T> {
+export async function api<T = unknown>(path: string, options: Options = {}): Promise<T> {
+  if (!options.silent) busy.begin()
+  try {
+    return await request<T>(path, options)
+  } finally {
+    if (!options.silent) busy.end()
+  }
+}
+
+async function request<T>(path: string, { method = 'GET', body, query, headers = {}, signal }: Options): Promise<T> {
   const url = new URL(`${BASE}${path}`, window.location.origin)
   for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
 

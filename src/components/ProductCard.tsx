@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext'
 import { useT } from '../i18n'
 import { discount, formatPrice } from '../lib/format'
 import type { Product } from '../lib/types'
-import { Photo } from './Asset'
+import { ZoomPhoto } from './Asset'
 import { button } from './ui'
 
 export default function ProductCard({ product, compatible }: { product: Product; compatible: boolean | null }) {
@@ -31,8 +31,8 @@ export default function ProductCard({ product, compatible }: { product: Product;
         <span className="absolute top-[11px] left-[11px] z-10 rounded-[3px] bg-accent-bg px-[7px] py-[6px] text-[9px] font-bold text-accent">−{discount(product.price, product.oldPrice)} %</span>
       )}
 
-      <Link to={`/produit/${product.id}`} tabIndex={-1} aria-hidden>
-        <Photo src={product.image} alt={product.name} className="mx-auto h-[158px] w-full max-w-[300px] object-contain" />
+      <Link to={`/produit/${product.id}`} tabIndex={-1} aria-hidden className="block">
+        <ZoomPhoto src={product.image} alt={product.name} className="mx-auto h-[158px] w-full max-w-[300px] object-contain" />
       </Link>
       <p className="mt-[3px] text-[10px] font-bold tracking-[1.1px] text-muted uppercase">{product.brand}</p>
       <h3 className="mt-2 truncate text-[16px] font-semibold">

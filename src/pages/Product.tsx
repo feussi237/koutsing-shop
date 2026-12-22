@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { Photo } from '../components/Asset'
+import { Photo, zoomImg } from '../components/Asset'
 import { Breadcrumb, Stepper, button, container } from '../components/ui'
 import { useCart } from '../context/CartContext'
 import { useT } from '../i18n'
@@ -18,14 +18,22 @@ function Gallery({ product, images }: { product: ProductType; images: string[] }
 
   return (
     <div className="min-w-0">
-      <div className="relative flex aspect-[636/497] items-center justify-center overflow-hidden rounded-[7px] border border-line bg-white">
+      <div
+        className="group/zoom relative flex aspect-[636/497] items-center justify-center overflow-hidden rounded-[7px] border border-line bg-white"
+        onMouseMove={(e) => {
+          // l'agrandissement suit le curseur
+          const r = e.currentTarget.getBoundingClientRect()
+          e.currentTarget.style.setProperty('--zx', `${((e.clientX - r.left) / r.width) * 100}%`)
+          e.currentTarget.style.setProperty('--zy', `${((e.clientY - r.top) / r.height) * 100}%`)
+        }}
+      >
         {product.bestSeller && (
           <span className="absolute top-[19px] left-[19px] z-10 rounded-[3px] bg-soft px-3 py-2 text-[10px] font-bold">{t('card.bestSeller')}</span>
         )}
         <Photo
           src={images[index]}
           alt={product.name}
-          className={`h-[72%] w-[84.3%] object-contain transition-transform ${zoom ? 'scale-150' : ''}`}
+          className={`h-[72%] w-[84.3%] origin-[var(--zx,50%)_var(--zy,50%)] object-contain transition-transform duration-300 ease-out motion-reduce:transition-none ${zoom ? 'scale-150' : 'group-hover/zoom:scale-[1.12] motion-reduce:group-hover/zoom:scale-100'}`}
         />
         <button
           type="button"
@@ -46,9 +54,9 @@ function Gallery({ product, images }: { product: ProductType; images: string[] }
               onClick={() => setIndex(i)}
               aria-label={t('prod.view', { n: i + 1 })}
               aria-pressed={i === index}
-              className={`flex h-[67px] w-[78px] shrink-0 items-center justify-center rounded-[5px] bg-white ${i === index ? 'border-2 border-accent' : 'border border-line'}`}
+              className={`group/zoom flex h-[67px] w-[78px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-white ${i === index ? 'border-2 border-accent' : 'border border-line'}`}
             >
-              <Photo src={src} alt="" className="h-[55px] w-[66px] object-contain" />
+              <Photo src={src} alt="" className={`h-[55px] w-[66px] object-contain ${zoomImg}`} />
             </button>
           ))}
         <p className="ml-auto text-[11px] text-muted lg:mr-[75px]">{t('prod.notContractual')}</p>
